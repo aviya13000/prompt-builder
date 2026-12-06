@@ -60,6 +60,11 @@ textarea{min-height:92px;resize:vertical}
 .note{border:2.5px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:16px}
 .note.warn{border-style:solid;background:light-dark(#fff4d6,#2a2612)}
 .save{font-size:13px;color:var(--mute);margin:-6px 0 14px}
+.vid{margin-top:16px}
+.vid summary{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--line);list-style:none}
+.vid summary::-webkit-details-marker{display:none}
+.vid video{display:block;width:100%;max-width:420px;margin-top:14px;border:3px solid var(--line);border-radius:20px;box-shadow:7px 7px 0 var(--lime);background:#000}
+.legend.hide{display:none}
 details.cover{border:2.5px solid var(--line);border-radius:14px;padding:10px 14px}
 details.cover summary{font-weight:700;cursor:pointer;min-height:28px}
 details.cover[open] summary{margin-bottom:8px}
@@ -67,7 +72,8 @@ details.cover[open] summary{margin-bottom:8px}
 <main class="wrap">
   <div class="intro">
     <h1>פרומפט לעבודה אקדמית, בשלושה שלבים</h1>
-    <p>ממלאים את מה שיש, מעתיקים לשיחה חדשה בקלוד, ומצרפים שם את הקבצים. קלוד ממפה את הקבצים, מציע ראשי פרקים, ורק אז כותב. מה שכתבתם נשמר רק בדפדפן שלכם.</p>
+    <p>ממלאים את מה שיש, מעתיקים לשיחה חדשה בכלי ה־AI, ומצרפים שם את הקבצים. הכלי ממפה את הקבצים, מציע ראשי פרקים, ורק אז כותב. מה שכתבתם נשמר רק בדפדפן שלכם.</p>
+    <details class="vid"><summary>▶ סרטון הסבר, דקה</summary><video src="explainer.mp4" poster="poster.jpg" controls playsinline preload="none"></video></details>
   </div>
 
   <form id="form" autocomplete="off">
