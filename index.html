@@ -152,7 +152,7 @@ details.cover[open] summary{margin-bottom:8px}
       <h2><span class="num">5</span>תוצר ובקרות</h2>
       <p class="why">מה קלוד מחזיר בשלב האחרון, ואילו בדיקות נוספות להפעיל.</p>
       <div class="f"><label for="mode">מה קלוד מחזיר</label><select id="mode"><option value="draft">טיוטה מלאה, פרק אחרי פרק</option><option value="skeleton">שלד מפורט: טיעונים ומקורות לכל פרק</option><option value="review">משוב ועריכת לשון על טיוטה שאכתוב</option></select></div>
-      <div class="f"><div class="seg"><label><input type="checkbox" id="quant">יש חלק כמותי או מודל כלכלי</label><label><input type="checkbox" id="ask" checked>לשאול אותי שאלות לפני שמתחילים</label></div></div>
+      <div class="f"><div class="seg"><label><input type="checkbox" id="quant">יש חלק כמותי או מודל כלכלי</label><label><input type="checkbox" id="ask" checked>לשאול אותי שאלות לפני שמתחילים</label><label><input type="checkbox" id="decl" checked>להוסיף בסוף טיוטת הצהרת שימוש ב־AI</label></div><small>חלק מהקורסים מחייבים הצהרה כזו. כדאי לבדוק בסילבוס.</small></div>
     </section>
   </form>
 
@@ -243,7 +243,7 @@ function data(){
  const st=[...form.querySelectorAll('input[name=st]:checked')].map(x=>x.parentElement.textContent.trim()).join(', ');
  const at=[...form.querySelectorAll('input[name=at]:checked')].map(x=>x.value);
  const covLines=[v('ctitle'),v('course')&&`קורס: ${v('course')}`,v('lect')&&`מרצה: ${v('lect')}`,v('inst'),...lines($('cnames').value).map(x=>`מגיש/ה: ${x}`),v('cdate')&&`תאריך הגשה: ${v('cdate')}`].filter(Boolean).join('\n');
- return {tool:r('tool')||'claude',at,covLines,cIn:$('cIn').checked,cover:!!(v('ctitle')||v('cnames')||v('cdate')),inst:v('inst'),deg:v('deg'),year:v('year'),cite:v('cite'),lang:r('lang'),course:v('course'),lect:v('lect'),type:v('type'),len:v('len'),group:v('group'),gl:r('gl'),glText:v('glText'),ai:v('ai'),src:r('src'),st,since:v('since'),proj:$('proj').checked,fnotes:v('fnotes'),tone:v('tone'),mine:$('mine').checked,stance:v('stance'),gloss:lines($('gloss').value),mode:v('mode'),quant:$('quant').checked,ask:$('ask').checked};
+ return {tool:r('tool')||'claude',at,covLines,cIn:$('cIn').checked,cover:!!(v('ctitle')||v('cnames')||v('cdate')),inst:v('inst'),deg:v('deg'),year:v('year'),cite:v('cite'),lang:r('lang'),course:v('course'),lect:v('lect'),type:v('type'),len:v('len'),group:v('group'),gl:r('gl'),glText:v('glText'),ai:v('ai'),src:r('src'),st,since:v('since'),proj:$('proj').checked,fnotes:v('fnotes'),tone:v('tone'),mine:$('mine').checked,stance:v('stance'),gloss:lines($('gloss').value),mode:v('mode'),quant:$('quant').checked,ask:$('ask').checked,decl:$('decl').checked};
 }
 
 function build(d){
@@ -253,7 +253,7 @@ function build(d){
 function build0(d){
  const L=T[d.lang]||T.he, mode=d.ai==='no'?'no':d.mode;
  if(step===1)return [['task',L.s2[mode]]];
- if(step===2)return [['task',L.s3[mode]]];
+ if(step===2){let x=L.s3[mode];if(!d.decl)x=x.replace(/\n4\. נסח טיוטה קצרה של הצהרת שימוש[^\n]*/,'').replace(/\n4\. Draft a short AI-use statement[^\n]*/,'');return [['task',x]]}
  const segs=[['ctx',L.role(d)],['ctx',L.ctx(d).filter(Boolean).join('\n')]];
  if(d.gl==='paste'&&d.glText)segs.push(['gl',L.gl(d.glText)]);
  segs.push(['src',L.src(d).join('\n')]);
@@ -279,7 +279,7 @@ function render(){
  if(d.ai==='part'&&d.mode==='draft'){$('mode').value='skeleton';d.mode='skeleton'}
  const n=$('aiNote');
  n.classList.toggle('hide',!(d.ai==='no'||d.ai==='part'||d.ai==='unk'));
- n.textContent=d.ai==='no'?'במטלה הזאת אסור להשתמש ב־AI, אז הפרומפט עוזר רק ללמוד את החומר ולבדוק את מה שכתבת, בלי לנסח במקומך.':d.ai==='part'?'טיוטה מלאה לא זמינה כשהשימוש מותר רק בחלק מהשלבים. בחר את מה שמותר: שלד או משוב ועריכה.':'כדאי לבדוק בסילבוס לפני ההגשה. שלב 3 כולל טיוטה של הצהרת שימוש.';
+ n.textContent=d.ai==='no'?'במטלה הזאת אסור להשתמש ב־AI, אז הפרומפט עוזר רק ללמוד את החומר ולבדוק את מה שכתבת, בלי לנסח במקומך.':d.ai==='part'?'טיוטה מלאה לא זמינה כשהשימוש מותר רק בחלק מהשלבים. בחר את מה שמותר: שלד או משוב ועריכה.':'כדאי לבדוק בסילבוס מה מותר ואם נדרשת הצהרת שימוש לפני ההגשה.';
  $('t3').textContent=d.ai==='no'?'בדיקת מה שכתבתי':{draft:'כתיבה ובדיקה',skeleton:'שלד מפורט',review:'משוב ועריכה'}[d.mode];
  const box=$('box');box.textContent='';box.dir=d.lang==='en'?'ltr':'rtl';
  let total='';
