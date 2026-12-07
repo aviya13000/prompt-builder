@@ -87,7 +87,7 @@ details.cover[open] summary{margin-bottom:8px}
 <main class="wrap">
   <div class="intro">
     <h1>פרומפט לעבודה אקדמית, בשלושה שלבים</h1>
-    <p>ממלאים את מה שיש, מעתיקים לשיחה חדשה בכלי ה־AI, ומצרפים שם את הקבצים. הכלי ממפה את הקבצים, מציע ראשי פרקים, ורק אז כותב. מה שכתבתם נשמר רק בדפדפן שלכם.</p>
+    <p>ממלאים את מה שיש, מעתיקים לשיחה חדשה בכלי ה־AI, ומצרפים שם את הקבצים. הכלי ממפה את הקבצים, מציע ראשי פרקים, ורק אז כותב. מה שכתבתם נשמר רק בדפדפן שלכם. נאספת סטטיסטיקה אנונימית של כניסות ולחיצות, בלי עוגיות ובלי תוכן שמילאתם.</p>
     <details class="vid"><summary>▶ סרטון הסבר, דקה וקצת</summary><video src="explainer.mp4" poster="poster.jpg" controls playsinline preload="none"></video></details>
     <button class="btn sharebtn" id="share" type="button">שתף עם חברים מהלימודים</button>
   </div>
@@ -354,25 +354,31 @@ $('demo').addEventListener('click',()=>{
 });
 
 // ---- sharing: a plain link to the tool; nothing the user filled in is included
-const URL0=location.protocol==='file:'?'https://aviya13000.github.io/prompt-builder/':location.origin+location.pathname;
+const URL0=(location.protocol==='file:'?'https://aviya13000.github.io/prompt-builder/':location.origin+location.pathname)+'?utm_source=share';
 const TEXT='מחולל שבונה פרומפט מסודר לעבודות אקדמיות, לפי הסילבוס וההנחיות של הקורס. בחינם:';
+const track=n=>{try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:n,title:n,event:true})}catch(e){}};
+$('copy').addEventListener('click',()=>track('copy-step-'+(step+1)));
+$('covCopy').addEventListener('click',()=>track('copy-cover'));
+$('demo').addEventListener('click',()=>track('demo'));
+$('wa').addEventListener('click',()=>track('share-whatsapp'));
 const waHref=()=>'https://wa.me/?text='+encodeURIComponent(TEXT+'\n'+URL0);
 $('wa').href=waHref();
 $('share').addEventListener('click',async()=>{
- if(navigator.share){try{await navigator.share({title:'מחולל פרומפטים לעבודות',text:TEXT,url:URL0});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(navigator.share){try{await navigator.share({title:'מחולל פרומפטים לעבודות',text:TEXT,url:URL0});track('share-native');return}catch(e){if(e&&e.name==='AbortError')return}}
  openNudge(true);
 });
 function openNudge(force){
  if(!force){try{const t=+localStorage.getItem('apb-nudge-off')||0;if(Date.now()-t<7*864e5||sessionStorage.getItem('apb-nudged'))return;sessionStorage.setItem('apb-nudged','1')}catch(e){}}
- const n=$('nudge');n.classList.remove('hide');
+ const n=$('nudge');if(n.classList.contains('hide'))track('share-prompt-shown');n.classList.remove('hide');
  if(force)n.scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('copy').addEventListener('click',()=>{if(step===0)setTimeout(()=>openNudge(false),900)});
 $('nudgeX').addEventListener('click',()=>{$('nudge').classList.add('hide');try{localStorage.setItem('apb-nudge-off',String(Date.now()))}catch(e){}});
-$('linkCopy').addEventListener('click',async()=>{const b=$('linkCopy');try{await navigator.clipboard.writeText(URL0);b.textContent='הקישור הועתק ✓'}catch(e){b.textContent='לא הצלחתי להעתיק'}setTimeout(()=>{b.textContent='העתקת קישור'},1800)});
+$('linkCopy').addEventListener('click',async()=>{const b=$('linkCopy');try{await navigator.clipboard.writeText(URL0);track('share-copy-link');b.textContent='הקישור הועתק ✓'}catch(e){b.textContent='לא הצלחתי להעתיק'}setTimeout(()=>{b.textContent='העתקת קישור'},1800)});
 
 render();
 }
 </script>
+<script data-goatcounter="https://aviya13000.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
